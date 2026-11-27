@@ -1,0 +1,202 @@
+#Options
+GenerateScanner = true
+GenerateParser = true
+Language = Java
+ScannerName = Lexico
+ParserName = Sintatico
+SemanticName = Semantico
+ScannerCaseSensitive = true
+ScannerTable = Compact
+Input = String
+Parser = LL
+#RegularDefinitions
+min: [a-z]
+mai: [A-Z]
+dig: [0-9]
+comentariot: \?({min} | {mai} | \n)*$
+#Tokens
+palavra:! {min} ({mai} {min} | {min})*
+
+// , : ; [ ] ( ) { } + - * / <- = <> < >
+","
+"["
+"]"
+"("
+")"
+"{"
+"}"
+"+"
+"-"
+"*"
+"/"
+"<-"
+"="
+"<>"
+"<"
+">"
+
+//palavras reservadas
+and = palavra: "and"
+false = palavra: "false"
+if = palavra: "if"
+in = palavra: "in"
+isfalsedo = palavra: "isFalseDo"
+istruedo = palavra: "isTrueDo"
+module = palavra: "module"
+not = palavra: "not"
+or = palavra: "or"
+out = palavra: "out"
+true = palavra: "true"
+while = palavra: "while"
+
+//identificadores
+identificador:! i_ ( {min} | {mai} ) ( {min} | {mai} | {dig} )*
+identificadorf:! f_ ( {min} | {mai}) ( {min} | {mai} | {dig} )*
+identificadors:! s_ ( {min} | {mai}) ( {min} | {mai} | {dig} )*
+identificadorb:! b_ ( {min} | {mai}) ( {min} | {mai} | {dig} )*
+
+//constantes
+constantei:! {dig}+
+constantef:! {dig} + ","  {dig}+
+constantes:! \"[^\n\"\\]*\"
+
+//comentarios
+:! {comentariot}
+
+//formatacao
+:[\s\t\n]
+
+
+#NonTerminals
+<general_program>
+
+<dec_var>
+<var_list>
+<command_list>
+<command>
+<id>
+<ids>
+<id_list>
+<const_opt>
+<command_attr>
+<expression_opt>
+<expression>
+<data_in>
+<data_out>
+<expression_list>
+<if>
+<false_opt>
+<true_opt>
+<loop>
+<termo_logico>
+<relacional>
+<operador_relacional>
+<aritmetica>
+<aritmetica_>
+<termo_aritmetico>
+<fator>
+<expressao_>
+<relacional_>
+<termo_aritmetico_>
+<identificador_expressao>
+<vetor>
+<command_list_aux>
+<var_list_aux>
+<id_list_aux>
+<if_aux>
+<loop_aux>
+<expression_list_aux>
+#Grammar
+//1
+<general_program>::= module #101 <dec_var> "{" <command_list> "}"  #102;
+
+// regras com não determinismo (mantidas em comentário)
+//<command_list>::= <command> | <command><command_list>;
+
+
+//Regra sem determinismo
+<command_list> ::= <command><command_list_aux>;
+<command_list_aux> ::= î | <command><command_list_aux>;
+
+<command>::= <command_attr> | <data_in> | <data_out> | <if> | <loop>;
+
+//2
+<dec_var>::= <var_list> | î;
+
+// regras com não determinismo (mantidas em comentário)
+// <var_list>::= î | <id> | <id>","<var_list>;
+
+//Regra sem determinismo
+<var_list> ::= <id> <var_list_aux>;
+<var_list_aux> ::= î | "," <var_list>;
+
+<id>::= <ids> #103 <const_opt>;
+<ids>::= identificador | identificadorf | identificadors | identificadorb;
+<const_opt>::= "[" constantei #105 "]" | #104 î;
+
+//3
+<command_attr>::= <ids> #103 <expression_opt> "<-" <expression> #106;
+<expression_opt>::= #107 "[" <expression> "]" #134 | î;
+
+//4
+<data_in>::= in "(" <id_list> ")";
+
+// regras com não determinismo (mantidas em comentário)
+// <id_list>::= <id> <expression_opt> | <id> <expression_opt>","<id_list>;
+
+//Regra sem determinismo
+<id_list> ::= <ids> #103 <expression_opt> #108 <id_list_aux>;
+<id_list_aux> ::= î | "," <id_list>;
+
+//5
+<data_out>::= out "(" <expression_list> ")";
+
+// regras com não determinismo (mantidas em comentário)
+//<expression_list>::= <expression> | <expression>"," <expression_list>;
+
+//regra sem determinismo
+<expression_list> ::= <expression> #109 <expression_list_aux>;
+<expression_list_aux> ::= "," <expression_list> | î;
+
+//6
+
+// regras com não determinismo (mantidas em comentário)
+// <if>::= if "(" <expression> ")" istruedo "{" <command_list> "}" <false_opt> | if "(" <expression> ")" isfalsedo "{" <command_list> "}" <true_opt>;
+
+//Regra sem determinismo
+<if> ::= if "(" <expression> ")" <if_aux>;
+<if_aux> ::= istruedo #110 "{" <command_list> "}" <false_opt> #111 | isfalsedo #110 "{" <command_list> "}" <true_opt> #111;
+
+<false_opt>::= isfalsedo #112 "{" <command_list> "}" | î;
+<true_opt>::= istruedo #112 "{" <command_list> "}" | î;
+
+//7
+
+// regras com não determinismo (mantidas em comentário)
+//<loop>::= while "(" <expression> ")" istruedo "{" <command_list> "}" | while "(" <expression> ")" isfalsedo "{" <command_list> "}";
+
+//Regra sem determinismo
+<loop> ::= #113 while "(" <expression> ")" <loop_aux>;
+<loop_aux> ::= istruedo #114 "{" <command_list> "}" #115 | isfalsedo #114 "{" <command_list> "}" #115;
+
+//expressão
+<expression> ::= <termo_logico> <expressao_> ;
+<expressao_> ::= î | and <termo_logico> #116 <expressao_> | or <termo_logico> #117 <expressao_> ;
+<termo_logico> ::= <relacional> | true #118 | false #119 | not <termo_logico> #120 ;
+<relacional> ::= <aritmetica> <relacional_> ;
+<relacional_> ::= î | <operador_relacional> #121 <aritmetica> #122 ;
+<operador_relacional>::= "=" | "<>" | "<" | ">" ;
+<aritmetica> ::= <termo_aritmetico> <aritmetica_> ;
+<aritmetica_> ::= î | "+" <termo_aritmetico> #123 <aritmetica_> |
+ "-" <termo_aritmetico> #124 <aritmetica_> ;
+<termo_aritmetico> ::= <fator> <termo_aritmetico_> ;
+<termo_aritmetico_> ::= î | "*" <fator> #125 <termo_aritmetico_> | "/" <fator> #126 <termo_aritmetico_> ;
+<fator> ::= <identificador_expressao> #127 <vetor> |
+ constantei #128 |
+ constantef #129 |
+ constantes #130 |
+ "(" <expression> ")" |
+ "+" <fator> #131 |
+ "-" <fator> #132 ;
+<identificador_expressao>::= identificador | identificadorf | identificadors | identificadorb;
+<vetor> ::= î | "[" <expression> "]" #133 ;

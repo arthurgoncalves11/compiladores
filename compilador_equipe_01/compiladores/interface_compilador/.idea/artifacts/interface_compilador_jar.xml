@@ -1,0 +1,8 @@
+<component name="ArtifactManager">
+  <artifact type="jar" name="interface_compilador:jar">
+    <output-path>$PROJECT_DIR$/out/artifacts/interface_compilador_jar</output-path>
+    <root id="archive" name="interface_compilador.jar">
+      <element id="module-output" name="interface_compilador" />
+    </root>
+  </artifact>
+</component>
