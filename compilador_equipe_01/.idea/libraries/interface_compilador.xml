@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="interface_compilador">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/compiladores/interface_compilador.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>
